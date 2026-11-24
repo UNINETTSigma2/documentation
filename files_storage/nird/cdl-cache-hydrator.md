@@ -208,6 +208,78 @@ mkdir -p "$OUTPUT"
 When the job is done, copy any results you want to keep to your project storage, for example
 [NIRD Data Peak](nird_dp.md).
 
+(cdl-hydrator-dry-run)=
+
+## Trying a request first (dry run)
+
+A dry run lets you test a request without copying anything. The hydrator reads your request file and checks that it can carry it out, but nothing is written to the cache. Use it when you are not sure your request is right, so a mistake does not fill the shared cache.
+
+## How to do a dry run
+1. Write your request file as usual. 
+2. Add `dry_run = true` to the [SYNC] section:
+
+```ini
+[SYNC]
+s3_endpoint = s3://open-data-bucket/
+target_path = 2026/march/observations/*
+# Optional tuning parameters:
+nr_workers = 32
+log_level = info
+dry_run = true
+```
+3. Send the request 
+4. Wait a moment, then read the result:
+for eg: 
+```console
+   $ cat /cluster/cache/conf/wrf-nn9999k-case01.json
+   ```
+### What the result means
+
+| Status in the `.json` file | What it means |
+|---|---|
+| `DRY_RUN` | The request was accepted. Nothing was copied. |
+| `FAILED` | The request has a problem. The `error` line says what to fix. |
+
+The request file is renamed to `.done` after a successful dry run, even though nothing was copied. Check the `status` in the `.json` file, not only the file ending.
+
+### Fetching the data for real
+
+Remove the `dry_run = true` line, or change it to `dry_run = false`, and send the request file again.
+
+(cdl-hydrator-abort)=
+
+## Stopping a request (abort)
+
+You can stop a request you sent, for example if you asked for the wrong data or no longer need it.
+
+### How to stop a request
+
+Create an empty file in the request folder with the **same name** as your request, but ending in `.abort`. For example, to stop `wrf-nn9999k-case01.conf`:
+
+```console
+$ touch /cluster/cache/conf/wrf-nn9999k-case01.abort
+```
+
+Then check that the request has stopped:
+
+```console
+$ ls /cluster/cache/conf/wrf-nn9999k-case01.*
+$ cat /cluster/cache/conf/wrf-nn9999k-case01.json
+```
+
+The request file now ends in `.aborted`, and the `.json` file shows the status `ABORTED`.
+
+### What happens when you stop a request
+
+- **A request that has not started yet** is cancelled at once. Nothing is copied.
+- **A request that is copying** stops within a few seconds.
+- **Files copied before the stop** stay in the cache.
+- **The `.abort` file** is removed by the hydrator when it is done with it.
+
+```{important}
+You can only stop your own requests. An `.abort` file for someone else's request is ignored and removed.
+```
+
 (cdl-hydrator-fair-use)=
 
 ## Please use the cache fairly
