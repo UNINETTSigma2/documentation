@@ -86,4 +86,9 @@ rclone copyto src dst
 For an exhaustive list of commands, see https://rclone.org/#features
 
 
+Requirements:
+- This is only available if you have set up SSH-keys, see the section **_Generate an ssh key pair and copy the pub key to the remote host_** in this page.
+- This is only available on "Forskningsnett" (see [sikt/eduResearchNetwork](https://sikt.no/en/tjenester/national-research-and-education-network-uninett) for more information, and [forskningsrådet/approvedOrganisations](https://www.forskningsradet.no/en/financing/research-organisations/approved-research-organisations/) for a list of institutions/organisations). Use VPN to connect to your (Norwegian) institution's network if you for example work from home.
+
+
 
