@@ -18,10 +18,11 @@ All courses are free of charge unless otherwise announced.
 *Currently no upcoming events. Check again soon!*
 
 ## Upcoming events from our collaborators
-- [CSC: Containers in Supercomputing Environment](https://csc.fi/en/training-calendar/containers-in-supercomputing-environment-2/)
-- [LUMI: Moving your AI training jobs to LUMI: A Hands-On Workshop (Hybrid)](https://lumi-supercomputer.eu/events/moving-your-ai-training-jobs-to-lumi-a-hands-on-workshop-hybrid/)
-- [ENCCS: Machine Learning Interatomic Potentials on HPC: From Installation to Benchmarking (Webinar)](https://enccs.se/event/mlip-part-1/)
+- [Leibniz Supercomputing Centre & NCC Czechia: Practical HPC tools series - High Performance Computing in JAX](https://hpc-portal.eu/training/short-courses/practical-hpc-tools-series-high-performance-computing-in-jax)
+- [NCC France: AI for Science with AMD](https://hpc-portal.eu/training/short-courses/ai-science-amd)
 - [ENCCS: Machine Learning Interatomic Potentials on HPC: From Fine-tuning to Distillation (Webinar)](https://enccs.se/event/mlip-part-2/)
+- [HLRS: AMD Instinct™ GPU Training](https://hpc-portal.eu/training/short-courses/amd-instincttm-gpu-training-1)
+
 
 ## Request for Training
 
@@ -54,6 +55,7 @@ For all the sympa lists; replace names with your own. Also, for all these, the w
 - [The CSC training pages](https://csc.fi/en/trainings/)
 - [The software carpentry lessons pages](https://carpentries.org/lessons/)
 - [The software carpentry workshop pages](https://carpentries.org/workshops/upcoming-workshops/)
+- [HPC-portal: Short courses](https://hpc-portal.eu/training/short-courses).
 
 
 <details><summary><H2 style="display:inline">Past events</summary><br>
@@ -162,3 +164,5 @@ past/2021*
 </details>
 <br>
 </details>
+
+<br>
