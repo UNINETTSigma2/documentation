@@ -2,18 +2,18 @@
 
 # Installing Python packages as a user
 
-```{danger}
-Installing python environments (directly/traditionally) is not permitted on Olivia, due to the negative effect it has shown on filesystem load. Please see {ref}`Olivia documentation <olivia-software>` for more information.
+```{note}
+We recommend using [cvenv](cvenv.md) on all systems because it reduces stress on the parallel
+file system.
+It is currently required on Olivia and will soon be required on all NRIS HPC systems.
 ```
 
 The easiest way to install Python packages as a user is to use `pip` inside a virtual environment.
-It is advised to use virtual environments since it is a straight forward way to isolate different
-installations from each other. This makes it possible to have multiple versions of the same packages
-installed in your `$HOME` without problems of conflicting dependencies.
+`pip` is the main package installer for Python and is included with the Python modules.
 
-`pip` is the main package installer for Python and included in every Python installation. It is easy
-to use and can be combined with `venv` to manage independent environments. It is recommended that
-you at least have one virtual environment for each disparate experiment.
+You should use `pip` combined with `venv`, preferably with [cvenv](cvenv.md) module, because virtual
+environments isolate different installations from each other. This makes it possible to have multiple
+versions of the same packages installed in your `$HOME` without problems of conflicting dependencies.
 
 ```{note} Key takeaways:
 
@@ -23,7 +23,8 @@ you at least have one virtual environment for each disparate experiment.
   there they will leak into both containers and environments, thus breaking compatibility for other
   installations.
 
-- Leverage the existing software stack for dependencies using the option `--system-site-packages`
+- When using a standard virtual environment, leverage the existing software stack for dependencies
+  using the option `--system-site-packages`. **This is not the case with `cvenv`.**
 
 - When loading dependencies from the central software stack, always use the same toolchain (more
   info on this further down the text)
@@ -31,7 +32,7 @@ you at least have one virtual environment for each disparate experiment.
 
 ## Creating a Python virtual environment
 
-In this example we have used `venv` which comes with with the Python standard library. In other
+In this example we have used `venv` which comes with the Python standard library. In other
 guides/documentation `virtualenv` is used. The first is a subset of the latter and has all the
 functionality we need.
 
@@ -97,10 +98,13 @@ inside of it.
 
 ## Leveraging the existing pool of Python packages
 
+This section applies to standard virtual environments. When using `cvenv`, install the packages you
+need inside the `cvenv` environment; do not rely on Python packages provided by the system.
+
 The dependencies that are needed to install a certain Python package are usually listed in the
-`requirements.txt` file. This file is found in the sourcefiles for the package you are interested
+`requirements.txt` file. This file is found in the source files for the package you are interested
 in. The dependencies can sometimes be found under the variable `install_requires` of the file
-`setup.py` (also found in the sourcefiles).
+`setup.py` (also found in the source files).
 
 Since we already have hundreds of Python packages installed (in different versions) on our systems,
 you can utilize those when installing the package you need using this small procedure:
@@ -163,32 +167,30 @@ If you then load the module you can check which version of Python it comes with:
 
 We see here that `SciPy-bundle/2024.05-gfbf-2024a` is built on top of the
 `Python/3.12.3-GCCcore-13.3.0` module. You only need to load the first since the latter is a
-dependecy and will be loaded automatically.
+dependency and will be loaded automatically.
 
 ### Choosing a toolchain
 
 All modules on our systems are built using a compiler (C/C++/Fortran) and a few different common
 libraries (OpenMPI, OpenBLAS, FFTW etc). Together they form something called a toolchain and the
-most common one is the `foss` (Free and Open Source Software) toolchain. As newer version of said
+most common one is the `foss` (Free and Open Source Software) toolchain. As newer versions of these
 tools are released, a new toolchain version is also released (usually twice a year).
 
 
 ```{note}
 If you want to combine several different modules that contain the Python packages you need, they
 all need to come from the same **toolchain**. For example, you load modules either from the
-`foss/2023a` toolchain or the `foss/2022b` toolchain. Note that `GCCcore-12.3.0` is a subtoolchain
-of `foss/2023a` and modules with either one of these postfixes are thus comptatible. Here is a list
+`foss/2023a` toolchain or the `foss/2025b` toolchain. Note that `GCCcore-12.3.0` is a subtoolchain
+of `foss/2023a` and modules with either one of these postfixes are compatible. Here is a list
 of all installed foss toolchains and the GCC versions included in them:
 ```
 
 ```
-foss/2021a -> 10.3.0
-foss/2021b -> 11.2.0
-foss/2022a -> 11.3.0
-foss/2022b -> 12.2.0
 foss/2023a -> 12.3.0
 foss/2023b -> 13.2.0
 foss/2024a -> 13.3.0
+foss/2025a -> 14.3.0
+foss/2025b -> 15.2.0
 ```
 
 You can read more about toolchains in the official
@@ -206,7 +208,7 @@ set -o errexit # exit on any error
 set -o nounset # treat unset variables as error
 
 # Load modules
-module load Python/Python/3.12.3-GCCcore-13.3.0
+module load Python/3.12.3-GCCcore-13.3.0
 
 # Set the ${PS1} (needed in the source of the virtual environment for some Python versions)
 export PS1=\$
@@ -233,7 +235,7 @@ $ python3 -m pip list --format freeze > requirements.txt
 
 The file `requirements.txt` will now contain the list of packages installed in
 your virtual environment with their exact versions. When publishing your
-experiments it can be a good idea to share this file which other can install in
+experiments it can be a good idea to share this file which others can install in
 their own virtual environments like so:
 
 ```console

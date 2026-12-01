@@ -7,23 +7,23 @@
 ```
 
 Olivia is a quite different machine compared to our other HPC clusters.
-It built by HPE Cray computer, which provides the Cray Programming Environment (CPE) as means for advanced users to get the optimal performance when self-compiling code.
+It is built by HPE Cray and provides the Cray Programming Environment (CPE), which enables advanced users to obtain optimal performance when compiling their own code.
 In contrast to our previous machines, Olivia has a rather large accelerator partition using Nvidia Grace-Hopper cards. These consists on the one hand of the Hopper 200 GPUs but also of the ARM based Grace CPUs, see [here](olivia).
 
-We therefore decided to against trying to provide a single solution but instead offer three distinct methods of installing and loading software targeted at different user groups:
+We therefore decided to avoid trying to provide a single solution and instead offer four supported ways to install and load software:
 1. Module system providing preinstalled software and libraries.
-2. HPC-container-wrapper for python and R users which replaces direct installation using Conda or pip.
-3. Containers especially for PyTorch and other AI workflows.
+2. [cvenv](https://github.com/TopRichard/cvenv) for Python, uv, and Conda environments.
+3. HPC-container-wrapper for Python and R users.
+4. Containers especially for AI workflows.
 
 
 ```{danger}
-**Python, Miniconda and Ananconda User**
+**Python and Conda users**
 
-Python and conda installation put a lot of stress and load onto the file system.
-To prevent file system slowdowns, __we don't allow native (directly with pip or conda) installations__.
-Instead create containerized installations using the HPC-container-wrapper or use apptainer to run containers directly.
+Native Python and Conda installations put a lot of stress and load onto the parallel file system.
+Use [cvenv](../../software/userinstallsw/cvenv.md) for Python, uv, and Conda environments, create containerized installations using HPC-container-wrapper, or use Apptainer to run containers directly.
 
-Please read the sections about [HPC-container-wrapper](olivia-python) and [AI workflows](olivia-ai) thouroughly.
+Please read the sections about [Python and Conda environments](olivia-python) and [AI workflows](olivia-ai) carefully.
 
 If you have any questions or need help, please [contact us](support-line).
 ```
@@ -45,7 +45,7 @@ You should see output similar to this:
 
 ```
 ----------------------------- /cluster/software/modules/Core -----------------------------
-   CrayEnv (S)    EESSI/2023.06    NRIS/CPU (S)    NRIS/GPU (S)    NRIS/Login (S,D)    init-NRIS (S,L)
+   CrayEnv (S)    EESSI/2023.06    EESSI/2025.06    EESSI/2026.06    NRIS/CPU (S)    NRIS/GPU (S)    NRIS/Login (S,D)    init-NRIS (S,L)
 
   Where:
    S:  Module is Sticky, requires --force to unload or purge
@@ -68,7 +68,7 @@ There are three types of stacks installed on Olivia:
 2. EESSI software stack providing software and libraries curated by the European EESSI project
 3. Cray programming environment providing compilers, libraries and tooling optimized for HPE Cray systems
 
-###  NRIS Software Stacks
+### NRIS Software Stacks
 
 The `NRIS` modules provide preinstalled software tailored for different node types:
 
@@ -153,22 +153,13 @@ This will provide details such as dependencies and additional help:
 
 ### Using the EESSI Stack
 
-The EESSI (European Environment for Scientific Software Infrastructure) software stack - optimized for each supported CPU architecture - already available on Betzy, Fram, and Saga is now also available on Olivia.
+The EESSI (European Environment for Scientific Software Infrastructure) software stack - optimized for each supported CPU architecture - already available on Betzy and Saga, is now also available on Olivia.
 
 To load the EESSI stack, simply use:
 
 ```bash
-$ module load EESSI/2023.06
+$ module load EESSI/2025.06
 ```
-
-Or:
-
-```bash
-$ source /cluster/installations/eessi/default/eessi_environment_variables_Olivia
-$ source /cvmfs/software.eessi.io/versions/2023.06/init/bash
-```
-
-The second script automatically detects the CPU microarchitecture of the current machine and selects the most appropriate pre-built software provided by EESSI. This ensures optimal performance and works seamlessly across systems with varying CPU architectures, such as those available on Olivia.
 
 Once the environment is configured to access software provided by EESSI, you can interact with it using the `module` command, just like with the NRIS stacks. For example:
 
@@ -181,8 +172,8 @@ The first command will list all software modules available within the EESSI stac
 Then we load the `TensorFlow` module.
 
 While EESSI provides a wide range of preinstalled software, you can **build** on top of EESSI either using EasyBuild through loading the EESSI-extend module:
-`module load EESSI-extend` or without EasyBuild through loading one of the available `buildenv/*` modules, for example, `module load buildenv/default-foss-2023a`
-For more information see the official [EESSI documentation](https://www.EESSI.do/docs/using_EESSI/building_on_EESSI/).
+`module load EESSI-extend` or without EasyBuild through loading one of the available `buildenv/*` modules, for example, `module load buildenv/default-foss-2025a`
+For more information see the official [EESSI documentation](https://www.eessi.io/docs/using_eessi/building_on_eessi/).
 
 ### GPU-enabled Software on EESSI
 
@@ -199,10 +190,9 @@ Sample job script using `OSU-Micro-Benchmarks/7.2-gompi-2023b` from the EESSI st
 #SBATCH --job-name=Sample
 #SBATCH --account=nnXXXX
 #SBATCH --time=00:05:00
-#SBATCH --partition=normal
+#SBATCH --partition=large
 #SBATCH --nodes=2
 #SBATCH --ntasks-per-node=1
-#SBATCH --mem-per-cpu=10G
 
 module load EESSI/2023.06
 module load OSU-Micro-Benchmarks/7.2-gompi-2023b
@@ -211,20 +201,24 @@ srun osu_bw
 ```
 
 (olivia-python)=
-## 2. Python, R, and (Ana-)Conda
+## 2. Python, R, and Conda
 
 Python and R are widely used in scientific computing, but they were originally designed for personal computers rather than
- high-performance computing (HPC) environments. These languages often involve installations with a large number of small 
-files—Python environments, for example, can easily consist of tens or even hundreds of thousands of files. This can strain
- the file system, leading to poor performance and a sluggish user experience.
+ high-performance computing (HPC) environments. A Python or conda environment contains thousands of small files. Creating, reading, or activating an environment directly on a shared filesystem can generate a large number of metadata operations, potentially overloading the metadata servers and degrading performance for all users.
 
-To address this, Olivia uses the [_HPC-container-wrapper_](https://github.com/CSCfi/hpc-container-wrapper/), a tool designed to encapsulate
- installations within containers optimized for HPC systems. This tool wraps Python or Conda environments inside containers, 
-significantly reducing the number of files visible to the file system. It also generates executables, allowing you to run commands 
-like `python` seamlessly, without needing to interact directly with the container. This approach minimizes file system load while 
+To reduce this load, we recommend the following approaches on Olvia:
+
+### [cvenv](../../software/userinstallsw/cvenv.md)
+
+cvenv keeps only a compressed archive on the parallel file system and expands the environment on scratch storage local to each node.
+On Olivia, `Miniforge3` loads cvenv automatically.
+
+### [HPC-container-wrapper](https://github.com/CSCfi/hpc-container-wrapper/)
+A tool designed to encapsulate installations within containers optimized for HPC systems. This tool wraps Python or Conda environments inside containers, significantly reducing the number of files visible to the file system. It also generates executables, allowing you to run commands
+like `python` seamlessly, without needing to interact directly with the container. This approach minimizes file system load while
 maintaining ease of use.
 
-### Key Features of HPC-container-wrapper
+#### Key Features of HPC-container-wrapper
 
 The HPC-container-wrapper supports wrapping:
 
@@ -233,7 +227,7 @@ The HPC-container-wrapper supports wrapping:
 - **Existing installations on the file system**: To reduce I/O load and improve startup times.
 - **Existing Singularity/Apptainer containers**: To hide the need for using the container runtime from the user.
 
-### Creating a New Python or Conda Environment
+#### Creating a New Python or Conda Environment with HPC-container-wrapper
 
 To create a new Python or Conda environment on Olivia, follow these steps:
 
@@ -318,7 +312,7 @@ Without `--slim`, the host system is fully available, but this may include unnec
 
    You can now call `python` or any other executables installed in the environment as if the environment were activated.
 
-### Modifying an Existing Environment
+##### Modifying an Existing Environment
 
 Since the environment is wrapped inside a container, direct modifications are not possible. However, you can update the environment using the `update` keyword along with a post-installation script. For example:
 
@@ -334,7 +328,7 @@ $ conda remove -y pyyaml
 $ pip install requests
 ```
 
-### Tips and Troubleshooting
+##### Tips and Troubleshooting
 
 - **Exporting environments**: If you encounter issues with version conflicts, you can remove version specifications from your environment file using a simple `sed` command. For example:
 
@@ -351,7 +345,7 @@ $ pip install requests
 
 - **Limitations**: Be aware of the [limitations of HPC-container-wrapper](https://github.com/CSCfi/hpc-container-wrapper#limitations), such as its experimental status and potential issues with advanced features.
 
-### Example Workflow: End-to-End Conda Installation
+##### Example Workflow: End-to-End Conda Installation
 
 1. Create an `env.yml` file:
 
@@ -393,9 +387,9 @@ For more examples and advanced usage, see the [HPC-container-wrapper GitHub repo
 For AI workflows based on popular frameworks like PyTorch, JAX, or TensorFlow, we aim to deliver optimal performance by utilizing containers provided by [NVIDIA](https://catalog.ngc.nvidia.com/containers). These containers are specifically optimized for GPU workloads, ensuring excellent performance while remaining relatively straightforward to use.
 
 ```{danger}
-Please __do not install PyTorch directly via pip or conda__ as this puts a lot of stress on the file system.
+Please do not install PyTorch directly with pip or Conda on the shared file system. Use the containers below or a cvenv managed environment when appropriate.
 
-Instead use the containers presented below or the module we will provide soon (documentation on that will follow).
+The module we will provide soon will be documented when it becomes available.
 ```
 
 ### Downloading Containers
@@ -408,7 +402,7 @@ You can use pre-built containers or download and convert your own. Here are the 
 
 2. **Downloading Your Own Containers**:
 
-   You can download containers from sources like the [NVIDIA NCC catalogue](https://catalog.ngc.nvidia.com/containers) or [Docker Hub](https://hub.docker.com/). Use the following command to download and convert a container into the Apptainer format:
+   You can download containers from sources like the [NVIDIA NGC catalogue](https://catalog.ngc.nvidia.com/containers) or [Docker Hub](https://hub.docker.com/). Use the following command to download and convert a container into the Apptainer format:
 
    ```bash
    $ apptainer pull --arch ARCHITECTURE --disable-cache docker://<docker_image_url>
