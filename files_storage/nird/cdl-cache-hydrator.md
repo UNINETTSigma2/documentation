@@ -218,44 +218,6 @@ mkdir -p "$OUTPUT"
 When the job is done, copy any results you want to keep to your project storage, for example
 [NIRD Data Peak](nird_dp.md).
 
-(cdl-hydrator-dry-run)=
-
-## Trying a request first (dry run)
-
-A dry run lets you test a request without copying anything. The hydrator reads your request file and checks that it can carry it out, but nothing is written to the cache. Use it when you are not sure your request is right, so a mistake does not fill the shared cache.
-
-## How to do a dry run
-1. Write your request file as usual. 
-2. Add `dry_run = true` to the [SYNC] section:
-
-```ini
-[SYNC]
-s3_endpoint = s3://open-data-bucket/
-target_path = 2026/march/observations/*
-# Optional tuning parameters:
-nr_workers = 32
-log_level = info
-dry_run = true
-```
-3. Send the request 
-4. Wait a moment, then read the result:
-for eg: 
-```console
-   $ cat /cluster/cache/conf/wrf-nn9999k-case01.json
-   ```
-### What the result means
-
-| Status in the `.json` file | What it means |
-|---|---|
-| `DRY_RUN` | The request was accepted. Nothing was copied. |
-| `FAILED` | The request has a problem. The `error` line says what to fix. |
-
-The request file is renamed to `.done` after a successful dry run, even though nothing was copied. Check the `status` in the `.json` file, not only the file ending.
-
-### Fetching the data for real
-
-Remove the `dry_run = true` line, or change it to `dry_run = false`, and send the request file again.
-
 (cdl-hydrator-abort)=
 
 ## Stopping a request (abort)
