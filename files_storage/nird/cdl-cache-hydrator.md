@@ -139,9 +139,9 @@ Example Config (`wrf-case-01.conf`):
 ```ini
 [SYNC]
 s3_endpoint = s3://open-data-bucket/
-target_path = 2026/march/observations/*
+target_path = /2026/march/observations/*
 # Optional tuning parameters:
-nr_workers = 32
+nr_workers = 32ls dhanya*
 log_level = info
 ```
 A TOML template file, called `00-cdl-hydrator.template` is created for convenience. 
