@@ -2,8 +2,8 @@
 
 # Installing software with Conda
 
-```{danger}
-Installing conda venvs is not permitted on Olivia, due to the negative effect it has shown on filesystem load. Please see {ref}`Olivia documentation <olivia-software>` for more information.
+```{note}
+Conda environments are **only** allowed on Olivia when used with [cvenv](cvenv.md), which avoids stress on the parallel file system.
 ```
 
 ```{contents} Table of Contents
@@ -13,41 +13,24 @@ Installing conda venvs is not permitted on Olivia, due to the negative effect it
 (Python/R/C/C++/...) and their dependencies.  You can do this yourself
 without administrator permissions on the cluster.
 
-It is also a tool that allows to **create and keep track of different
+It is also a tool that allows you to **create and keep track of different
 environments** for different projects.
 Creating multiple environments allows you to have installations of the same
 software in different versions or incompatible software collections at once.
 You can then share a list of the installed packages with collaborators or
 colleagues, so they can set up the same environment in a matter of minutes.
 
-Conda comes in different shapes and forms but the idea and functionality is
-more or less the same:
-- [Anaconda](https://www.anaconda.com/): Full-fledged distribution that
-  includes a large number of pre-installed packages. Use this if you don't want
-  to install any packages and just need to test something and are sure that the
-  package you need is part of Anaconda.
-- [Miniconda](https://docs.conda.io/en/latest/miniconda.html): Minimal
-  distribution that comes with only the essential packages required to set up
-  Conda. Use this if you want to install dependencies and keep track of your
-  environment.
-- [Mamba](https://mamba.readthedocs.io/): A re-implementation of Conda for
-  fast dependency resolution.
-- [Micromamba](https://mamba.readthedocs.io/en/latest/user_guide/micromamba.html):
-  Ultra-lightweight Mamba which supports the most important `conda` commands.
-- [MiniForge](https://github.com/conda-forge/miniforge) Minimal installation of 
-  `conda` and `mamba` where the default channel is `conda-forge`. Use this when 
-  working in betzy only.
+On NRIS systems, use `Miniforge3`; it is the only supported Conda distribution.
 
 ```{note}
-Due to some licensing issues, only `Miniforge3` is available in Betzy. Miniforge works in the same way described below, just replace any instance of `EBROOTANACONDA3`, `EBROOTMINICONDA3` or `EBROOTMAMBA` with `EBROOTMINIFORGE3`
+- `Mamba` is not supported with `cvenv`; use the `conda` commands shown in this guide.
+- Due to licensing issues, only `Miniforge3` is available on NRIS HPC systems. Replace any instance of `EBROOTANACONDA3`, `EBROOTMINICONDA3`, or `EBROOTMAMBA` with `EBROOTMINIFORGE3`.
+- For `cvenv` usage and conditions, see [cvenv](cvenv.md).
 ```
 
-We typically provide modules for **Anaconda**, **Miniconda** and **Mamba**.
-Either of the three is fine.
-
-The Conda workflow consists of several steps, these are:
+The Conda workflow consists of several steps:
 - Create an environment
-- Source into the environment
+- Activate the environment
 - Install software, libraries and/or packages in the environment
 - Run software and packages that you have installed.
 These steps are performed slightly differently in the clusters than what you 
@@ -60,31 +43,20 @@ provide some useful tips for reproducibility or ease of use.
 ## Quickstart simple environment setup
 
 In order to create an environment we start by loading Conda module of choice,
-this can be either `Anaconda3`, `Miniconda3` or `Mamba`, here we give an example using
-the `Anaconda3/2022.10` module, but any other Conda module works
 ```bash
-module load Anaconda3/2022.10
-source ${EBROOTANACONDA3}/bin/activate
+module load Miniforge3/26.7.2-0
+source ${EBROOTMINIFORGE3}/bin/activate
 ```
-with `Miniconda3` the last command would be
-```bash
-source ${EBROOTMINICONDA3}/bin/activate
-``` 
-and with `Mamba`it would be
-```bash
-source ${EBROOTMAMBA}/bin/activate
-``` 
-
-```{note}
-The rest of the commands will be the same for all three distributions with 
-the exception of that if you are using Mamba you have to change the `conda` 
-in all the terminal commands with `mamba`, e.g. `mamba install numpy`.
+```{danger}
+On Olivia, `Miniforge3` automatically loads `cvenv`, so do not manually run
+`source ${EBROOTMINIFORGE3}/bin/activate`.
 ```
 
-At this point you are should be in the `base` environment of Conda (your 
+At this point you should be in the `base` environment of Conda (your
 terminal should have `(base)` before the directory name), where you can run
 basic Python scripts, use the Conda executable to create and manage 
 environments, install software or packages, etc.
+
 
 Conda downloads and stores a lot of files when installing packages in 
 environments. Conda stores files in a cache to speed up subsequent
@@ -98,7 +70,7 @@ To specify the software cache you can run this command in your terminal
 ```shell
 export CONDA_PKGS_DIRS=/cluster/projects/nn____k/conda/username/package-cache
 ```
-The `package-cache` stores tar-balls, logfiles and other side products of 
+The `package-cache` stores package archives, log files, and other files created during
 software installation. Some of these files are stored to make subsequent 
 installations in different environments more streamlined.
 
@@ -109,8 +81,13 @@ conda clean -a
 
 When creating the environment we specify the environment path by using the 
 `--prefix` option.
+```{note}
+Using the `--prefix` option places the environment in your project folder.
+This keeps your project files and software dependencies together, makes the environment visible to collaborators and editors, and lets you delete the project and its environment together.
+```
+
 ```shell
-conda env create --prefix /cluster/projects/nn____k/conda/username/my-env 
+conda create --prefix /cluster/projects/nn____k/conda/username/my-env
 ```
 all files related to the environment will now be stored under the
 `/cluster/projects/nn____k/conda/username/my-env/` directory.
@@ -187,12 +164,12 @@ where we have omitted most of the other dependencies.
 Once you are done with your environment you can delete it with
 ```shell
 conda deactivate
-conda remove --name my-env --all
+conda env remove --prefix /cluster/projects/nn____k/conda/username/my-env
 ```
 
 ```{warning}
-Conda will at one point advice you to run the `conda init` command. 
-**do not run this command** 
+Conda may advise you to run the `conda init` command.
+**Do not run this command.**
 This will change your `.bashrc` and will make it very difficult for support to 
 troubleshoot any of your issues.
 ```
@@ -203,11 +180,11 @@ One of the pros of using Conda is that you can share your environment
 specification to collaborators through `environment.yml` files, which they can
 use to create their own copy of your environment.
 
-Such an `environment.yml`file can look like this:
+Such an `environment.yml` file can look like this:
 ```yaml
 name: my-env
 channels:
-  - defaults
+  - conda-forge
 dependencies:
   - python=3.10
   - numpy
@@ -228,9 +205,9 @@ automatically. You can do this by first activating the environment
 ```shell
 conda env export > environment.yml
 ```
-This will overwrite any `environment.yml` file in the current directory and 
-list all installed packages in the environment. These can be quite many, due to 
-system specific dependencies that are installed  at the same time. This might 
+This will overwrite any `environment.yml` file in the current directory and
+list all installed packages in the environment. These can be quite many because
+dependencies specific to the system are installed at the same time. This might
 make this environment file not compatible across platforms. In order to just 
 show the packages you specifically asked for you can run the following command
 ```shell
@@ -239,7 +216,7 @@ conda env export --from-history
 
 If you change the `environment.yml` file for an existing environment, and you want to install the new packages, you run this in your terminal
 ```shell
-conda update --file environment.yml
+conda env update --file environment.yml
 ```
 
 
@@ -250,7 +227,7 @@ interactively on the command line (above). The additional `SBATCH`
 directives on top are unrelated to the Conda part:
 ```{code-block} bash
 ---
-emphasize-lines: 16-17, 22
+emphasize-lines: 15-16, 21
 linenos:
 ---
 #!/usr/bin/env bash
@@ -268,13 +245,13 @@ set -euf -o pipefail
 #SBATCH --time=00:02:00
 
 # the actual module version might be different
-module load Anaconda3/2022.10
-source ${EBROOTANACONDA3}/bin/activate
+module load Miniforge3/26.7.2-0
+source ${EBROOTMINIFORGE3}/bin/activate
 
 #                               change this
 #                                   |
 #                                   v
-conda activate /cluster/projects/nn____k/conda/username/myproject
+conda activate /cluster/projects/nn____k/conda/username/my-env
 
 python --version
 python example.py
@@ -284,31 +261,25 @@ We need three lines before running any code that depends on the packages in
 your environment: loading the module, sourcing the activate script, and `conda
 activate` your environment.
 
-If you used Miniconda instead of Anaconda, then lines 16 and 17 (above) might
-look like this instead (version might be different):
-```bash
-module load Miniconda3/22.11.1-1
-source ${EBROOTMINICONDA3}/bin/activate
-```
 
+(conda-init)=
+## Help! I ran `conda init` and/or I see `(base)` every time I log in
 
-## Help! I ran `conda init` and/or I see `(base)` everytime I log in
-
-We advice against running `conda init`, but if you have run it you can "undo" 
+We advise against running `conda init`, but if you have run it you can undo
 this by deleting the lines that Conda added to your `.bashrc` or similar file and restarting your terminal (log off and back in again).
 
 You can find your `.bashrc` file in your home directory. The lines that you must remove are
 ```
 # >>> conda initialize >>>
 # !! Contents within this block are managed by 'conda init' !!
-__conda_setup="$('/cluster/software/Anaconda3/2022.10/bin/conda' 'shell.bash' 'hook' 2> /dev/null)"
+__conda_setup="$('/cluster/software/Miniforge3/26.7.2-0/bin/conda' 'shell.bash' 'hook' 2> /dev/null)"
 if [ $? -eq 0 ]; then
     eval "$__conda_setup"
 else
-    if [ -f "/cluster/software/Anaconda3/2022.10/etc/profile.d/conda.sh" ]; then
-        . "/cluster/software/Anaconda3/2022.10/etc/profile.d/conda.sh"
+    if [ -f "/cluster/software/Miniforge3/26.7.2-0/etc/profile.d/conda.sh" ]; then
+        . "/cluster/software/Miniforge3/26.7.2-0/etc/profile.d/conda.sh"
     else
-        export PATH="/cluster/software/Anaconda3/2022.10/bin:$PATH"
+        export PATH="/cluster/software/Miniforge3/26.7.2-0/bin:$PATH"
     fi
 fi
 unset __conda_setup
@@ -319,5 +290,5 @@ Once you have deleted these lines and restarted your session you will be free of
 
 ## Container solution
 
-If you are interested using Conda through a Singularity/Apptainer container,
+If you are interested in using Conda through a Singularity/Apptainer container,
 have a look at <https://github.com/bast/apptainer-conda/>.

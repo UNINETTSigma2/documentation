@@ -31,6 +31,7 @@ package managers.
    :maxdepth: 1
 
    userinstallsw/easybuild.md
+   userinstallsw/cvenv.md
    userinstallsw/python.md
    userinstallsw/conda.md
    userinstallsw/R.md
