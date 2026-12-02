@@ -17,7 +17,7 @@ The CDL Cache Hydrator functionality in CDL maintains a local cache of datasets 
 - **How you use it:** put a small request file (`.conf`) in `/cluster/cache/conf/`.
 - **What you get:** a **read-only** copy of the data for your jobs.
 - **How long it stays:** until nobody has used it (access) for **45 days(currently)**. You can refresh the `cache` again at any time.
-- **Before you can use it:** the CDL Project Leader must request to enable the cache hydrator for the HPC system you use by.
+- **Before you can use it:** the CDL Project Leader must request to enable the cache hydrator for the HPC system you use.
 - **Please:** request only what you need. The cache is shared with everyone on the system.
 ```
 
@@ -90,9 +90,19 @@ $ cat /cluster/cache/conf/<servicename>-<username>-<nnn>.json   # status and log
 $ ls /cluster/cache/<servicename>/          # the data itself
 ```
 When the hydrator has finished, it renames your request file to show the result:
+The hydrator renames your request file to show how far it has come. For example, `wrf-nn9999k-case01.conf` becomes `wrf-nn9999k-case01.done`.
 
-- **`.done`**: all data was copied. For example, `wrf-nn9999k-case01.conf` becomes `wrf-nn9999k-case01.done`.
-- **`.fail`**: some or all of the data could not be copied. Check the `.json` log file to see why.
+| File ending | What it means |
+|---|---|
+| `.conf` | Waiting to be picked up. |
+| `.queued` / `.sync` | Scheduled / copying. Check again later. |
+| `.done` | All data was copied. |
+| `.partial` | Some files were copied, but others were not found on NIRD under the CDL project. The `.json` file lists the missing files. |
+| `.failed` | The request failed, or the request file was refused. The `.json` file says why. |
+| `.aborted` | You stopped the request. See {ref}`cdl-hydrator-abort`. |
+
+Only start your job when the request has ended as **`.done`**. With `.partial` or `.failed`, files your job needs are missing.
+Every finished request also gets a `.json` file. Its `status` is `SUCCESS`, `PARTIAL`, `FAILED`, `ABORTED` or `DRY_RUN`, and its `error` line says what went wrong.
 
 **Step 6. Run your job** using the cached data. Use the cache path correctly in your job script.
 
@@ -129,12 +139,12 @@ Example Config (`wrf-case-01.conf`):
 ```ini
 [SYNC]
 s3_endpoint = s3://open-data-bucket/
-target_path = 2026/march/observations/*
+target_path = /2026/march/observations/*
 # Optional tuning parameters:
 nr_workers = 32
 log_level = info
 ```
-A TOML template file, called `00-cdl-hydrator.template` is created for convenience. 
+A TOML template file, called `00-cdl-hydrator.template` is created `/cluster/cache/conf/` for convenience. 
 
 The data keeps its folder structure, so it ends up in `/cluster/cache/wrf/2026/march/observations/`.
 
@@ -207,6 +217,40 @@ mkdir -p "$OUTPUT"
 
 When the job is done, copy any results you want to keep to your project storage, for example
 [NIRD Data Peak](nird_dp.md).
+
+(cdl-hydrator-abort)=
+
+## Stopping a request (abort)
+
+You can stop a request you sent, for example if you asked for the wrong data or no longer need it.
+
+### How to stop a request
+
+Create an empty file in the request folder with the **same name** as your request, but ending in `.abort`. For example, to stop `wrf-nn9999k-case01.conf`:
+
+```console
+$ touch /cluster/cache/conf/wrf-nn9999k-case01.abort
+```
+
+Then check that the request has stopped:
+
+```console
+$ ls /cluster/cache/conf/wrf-nn9999k-case01.*
+$ cat /cluster/cache/conf/wrf-nn9999k-case01.json
+```
+
+The request file now ends in `.aborted`, and the `.json` file shows the status `ABORTED`.
+
+### What happens when you stop a request
+
+- **A request that has not started yet** is cancelled at once. Nothing is copied.
+- **A request that is copying** stops within a few seconds.
+- **Files copied before the stop** stay in the cache.
+- **The `.abort` file** is removed by the hydrator when it is done with it.
+
+```{important}
+You can only stop your own requests. An `.abort` file for someone else's request is ignored and removed.
+```
 
 (cdl-hydrator-fair-use)=
 
