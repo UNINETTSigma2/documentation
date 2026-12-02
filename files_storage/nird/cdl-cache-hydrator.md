@@ -141,10 +141,10 @@ Example Config (`wrf-case-01.conf`):
 s3_endpoint = s3://open-data-bucket/
 target_path = /2026/march/observations/*
 # Optional tuning parameters:
-nr_workers = 32ls dhanya*
+nr_workers = 32
 log_level = info
 ```
-A TOML template file, called `00-cdl-hydrator.template` is created for convenience. 
+A TOML template file, called `00-cdl-hydrator.template` is created `/cluster/cache/conf/` for convenience. 
 
 The data keeps its folder structure, so it ends up in `/cluster/cache/wrf/2026/march/observations/`.
 
