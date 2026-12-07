@@ -94,6 +94,8 @@ The hydrator renames your request file to show how far it has come. For example,
 
 (cdl-conf-file-ending)=
 
+### What the file ending means 
+
 | File ending | What it means |
 |---|---|
 | `.conf` | Waiting to be picked up. |
@@ -323,7 +325,7 @@ request data from the bucket.
 It depends on how much data you ask for. Small requests are usually quick, large ones take longer. 
 When the hydrator has finished, it renames your request file to show the result:
 
-- See {ref}`cdl-conf-file-ending` what the remame suffix means. Check the `.json` log file to see details.
+- See {ref}`cdl-conf-file-ending` for an explanation of the rename suffix. Check the `.json` log file to see details.
 
 8. Can I ask for the whole bucket?
 
