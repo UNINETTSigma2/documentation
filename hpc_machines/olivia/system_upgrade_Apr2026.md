@@ -35,5 +35,5 @@ We are pleased to announce a significant upgrade to the Olivia. This update incl
         - Replace `/opt/cray/libfabric/1.22.0/lib64`  with `/opt/cray/libfabric/2.3.1/lib64`
 
 
-**In case you have any new issues after the upgrade, please contact us through our [helpdesk](https://nettskjema.no/a/nris-support-request)**
+**In case you have any new issues after the upgrade, please contact us through our [helpdesk](https://nettskjema.no/a/nris-support-request?embed=1)**
 

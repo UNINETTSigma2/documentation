@@ -14,7 +14,7 @@ from installing their own software *locally*.
 **If you have a software need that is currently not available on our systems:**
 
 1.  If you think the package will be useful for a wider scope of users, you can
-    request a global installation using the `software request form <https://nettskjema.no/a/nris-software-request>`_.
+    request a global installation using the `software request form <https://nettskjema.no/a/nris-software-request?embed=1>`_.
 2.  Otherwise you can try to install it yourself locally under your home or
     project area. If you run into problems, we are happy to help out, just send
     a support request by :ref:`contacting our support team <support-line>`.

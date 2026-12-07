@@ -19,7 +19,7 @@ Contact **[contact@sigma2.no](mailto:contact@sigma2.no)** for support requests c
 
 ```{admonition} Technical support
 {octicon}`tools;2em;sd-text-info`
-Use our **[support form](https://nettskjema.no/a/nris-support-request) to get support regarding topics like:**
+Use our **[support form](https://nettskjema.no/a/nris-support-request?embed=1) to get support regarding topics like:**
 
 - technical issues
 - questions about job scripts
@@ -28,7 +28,7 @@ Use our **[support form](https://nettskjema.no/a/nris-support-request) to get su
 - extension of walltime of Slurm jobs
 
 **In case you want us to install software and applications globally, please use this**
-**[_software request form_](https://nettskjema.no/a/nris-software-request) instead.**
+**[_software request form_](https://nettskjema.no/a/nris-software-request?embed=1) instead.**
 
 ```
 
