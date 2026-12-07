@@ -92,6 +92,10 @@ $ ls /cluster/cache/<servicename>/          # the data itself
 When the hydrator has finished, it renames your request file to show the result:
 The hydrator renames your request file to show how far it has come. For example, `wrf-nn9999k-case01.conf` becomes `wrf-nn9999k-case01.done`.
 
+(cdl-conf-file-ending)=
+
+### What the file ending means 
+
 | File ending | What it means |
 |---|---|
 | `.conf` | Waiting to be picked up. |
@@ -302,56 +306,75 @@ request data from the bucket.
 
 - No. The hydrator fetches the data for you. You only work with files on the HPC system.
 
+6. Where do I find a template for my request file?
+
+- Ready-made templates are in the request folder. List them with:
+
+  ```console
+  $ ls /cluster/cache/conf/*.template
+  ```
+
+ - `00-cdl-hydrator.template` is for a whole folder (Option A). If they are installed on your system, `00-cdl-hydrator_file.template` is for a few specific files and `00-cdl-hydrator_filelist.template` is for a file list (Option B).
+
+ - Copy the template to your home folder with a correct request name, then edit it with correct naming convention and move under the request folder `/cluster/cache/conf`. Always change `s3_bucket` and `target_path` /`FILES` to your own values. The hydrator ignores files ending in `.template`, so a template in the request folder is never run by mistake. Use the optional features whenever needed. 
+
 ### Requesting data
 
-6. How long does it take before my data is ready?
+7. How long does it take before my data is ready?
 
 It depends on how much data you ask for. Small requests are usually quick, large ones take longer. 
 When the hydrator has finished, it renames your request file to show the result:
 
-- **`.done`**: all data was copied. For example, `wrf-nn9999k-case01.conf` becomes `wrf-nn9999k-case01.conf.done`.
-- **`.fail`**: some or all of the data could not be copied. Check the `.json` log file to see why.
+- See {ref}`cdl-conf-file-ending` for an explanation of the rename suffix. Check the `.json` log file to see details.
 
-7. Can I ask for the whole bucket?
+8. Can I ask for the whole bucket?
 
 - Only if your jobs really need all of it. Large requests affect everyone on the system.
 Ask for specific folders or files instead.
 
-8. Someone else already requested the same data. Do I need to request it too?
+9. Someone else already requested the same data. Do I need to request it too?
 
 - No. If the data is already in `/cluster/cache/<servicename>/`, you can use it right away.
 
-9. My request file is ignored. Why?
+10. My request file is ignored. Why?
 
 - Most likely the name is wrong. Check the naming convention. 
 
-10. What should I set `nr_workers` to?
+11. What should I set `nr_workers` to?
 
 - Leave it at the default (`32`) for small requests. For large transfers, a moderate value like `64`
 is usually enough. We do not advise exceeding 128 parallel workers as it may impact the performance on the HPC storage system.
 
 ### Using and keeping data
 
-11. Can I write to the cache?
+12. Can I write to the cache?
 
 - No. It is read-only. Write your results to your own NIRD CDL area. Only PI and designated data manger have write access to manage the master copy. 
 
-12. What happens after 45 days?
+13. What happens after 45 days?
 
 - Data that nobody has used for 45 days is removed from the cache. The master copy on NIRD is not
 affected, and you can request the data again at any time. Please note that the current retention time is 45 days, it can change in the future. 
 
-13. The data on NIRD was updated. Do I get the new version automatically?
+14. The data on NIRD was updated. Do I get the new version automatically?
 
 - No. Copy your `.conf` file into `/cluster/cache/conf/` again, or create a new one.
 
-14. Should I delete my request file?
+15. Some of my data is already in the cache but has not been used for a while. Can it be removed while my job runs?
+
+- Yes, if nobody has used it for 45 days (the current retention time). Sending a request again does not help on its own, because files already in the cache are not copied again and keep their old access time. Add `refresh = true` to the `[SYNC]` section: the hydrator then resets the access time of all files in the request, including those already in the cache. Wait until the request has ended as `.done` before you submit your job.
+
+16. Should I delete my request file after it is finished caching?
 
 - Yes. Delete it from `/cluster/cache/conf/` when you no longer need it, to keep the shared folder tidy.
 
+17. Can I stop someone else's request?
+
+- No. Only the user who sent a request can stop it. An `.abort` file for someone else's request is ignored and removed.
+
 ### Getting help
 
-15. Who do I contact if something goes wrong?
+18. Who do I contact if something goes wrong?
 
 - Contact [support](../../getting_help/support_line.md). Include the name of your request file and the
 contents of its `.json` file.
